@@ -4,6 +4,8 @@ import SignIn from './pages/SignIn'
 import SignUp from './pages/SignUp'
 import Dashboard from './pages/Dashboard'
 import SubjectLibrary from './pages/SubjectLibrary'
+import SubjectPage from './pages/SubjectPage'
+import TopicPage from './pages/TopicPage'
 import Saved from './pages/Saved'
 import Settings from './pages/Settings'
 import ComingSoon from './pages/ComingSoon'
@@ -23,17 +25,15 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/library" element={<SubjectLibrary />} />
+          <Route path="/subject/:subjectId" element={<SubjectPage />} />
+          <Route path="/subject/:subjectId/topic/:topicId" element={<TopicPage />} />
           <Route path="/saved" element={<Saved />} />
           <Route path="/settings" element={<Settings />} />
 
-          {/* Placeholders so every link works until later phases replace them */}
+          {/* Placeholders until later phases replace them */}
           <Route
             path="/yogi-ai"
             element={<ComingSoon title="Yogi AI" message="Your AI study helper is on the way." />}
-          />
-          <Route
-            path="/subject/:subjectId"
-            element={<ComingSoon title="Topic-Wise Study" message="Modules and topics arrive in Phase 3." />}
           />
           <Route
             path="/questions"

@@ -1,23 +1,23 @@
 import { Binary, Brain, Workflow, Network, Database, Cpu, Bot, TrendingUp } from 'lucide-react'
 
 // MOCK DATA. Phase 5 replaces this with the Supabase "subjects" table.
-// "progress" is a placeholder; real progress will come from the "progress" table.
+// Progress is now calculated from the topics a student has completed (see ProgressContext).
 export const subjects = [
-  { id: 'compiler-design', name: 'Compiler Design', icon: Binary, modules: 5, progress: 10,
+  { id: 'compiler-design', name: 'Compiler Design', icon: Binary, modules: 5,
     styles: { icon: 'bg-violet-100 text-violet-700' } },
-  { id: 'machine-learning', name: 'Machine Learning', icon: Brain, modules: 5, progress: 40,
+  { id: 'machine-learning', name: 'Machine Learning', icon: Brain, modules: 5,
     styles: { icon: 'bg-emerald-100 text-emerald-700' } },
-  { id: 'software-engineering', name: 'Software Engineering', icon: Workflow, modules: 5, progress: 0,
+  { id: 'software-engineering', name: 'Software Engineering', icon: Workflow, modules: 5,
     styles: { icon: 'bg-orange-100 text-orange-700' } },
-  { id: 'computer-networks', name: 'Computer Networks', icon: Network, modules: 5, progress: 20,
+  { id: 'computer-networks', name: 'Computer Networks', icon: Network, modules: 5,
     styles: { icon: 'bg-sky-100 text-sky-700' } },
-  { id: 'database-management', name: 'Database Management', icon: Database, modules: 5, progress: 55,
+  { id: 'database-management', name: 'Database Management', icon: Database, modules: 5,
     styles: { icon: 'bg-rose-100 text-rose-700' } },
-  { id: 'operating-systems', name: 'Operating Systems', icon: Cpu, modules: 5, progress: 65,
+  { id: 'operating-systems', name: 'Operating Systems', icon: Cpu, modules: 5,
     styles: { icon: 'bg-amber-100 text-amber-700' } },
-  { id: 'robotics', name: 'Robotics', icon: Bot, modules: 5, progress: 0,
+  { id: 'robotics', name: 'Robotics', icon: Bot, modules: 5,
     styles: { icon: 'bg-teal-100 text-teal-700' } },
-  { id: 'data-analytics', name: 'Data Analytics', icon: TrendingUp, modules: 5, progress: 5,
+  { id: 'data-analytics', name: 'Data Analytics', icon: TrendingUp, modules: 5,
     styles: { icon: 'bg-indigo-100 text-indigo-700' } },
 ]
 

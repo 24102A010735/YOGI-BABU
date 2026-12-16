@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Home, Library, Sparkles, Bookmark, Settings, LogOut, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
@@ -13,6 +13,7 @@ const links = [
 // Fixed on desktop (lg+). On mobile it slides in over the page; "open" controls that.
 export default function Sidebar({ open, onClose }) {
   const { user, signOut } = useAuth()
+  const { pathname } = useLocation()
 
   return (
     <>
@@ -39,11 +40,14 @@ export default function Sidebar({ open, onClose }) {
             <NavLink
               key={to}
               to={to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-2xl px-4 py-3 font-bold transition ${
-                  isActive ? 'bg-primary-600 text-white shadow-soft' : 'text-slate-600 hover:bg-primary-50 hover:text-primary-700'
+              aria-current={to === '/library' && pathname.startsWith('/subject/') ? 'page' : undefined}
+              className={({ isActive }) => {
+                // Subject pages belong to the Subject Library
+                const active = isActive || (to === '/library' && pathname.startsWith('/subject/'))
+                return `flex items-center gap-3 rounded-2xl px-4 py-3 font-bold transition ${
+                  active ? 'bg-primary-600 text-white shadow-soft' : 'text-slate-600 hover:bg-primary-50 hover:text-primary-700'
                 }`
-              }
+              }}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />
               {label}

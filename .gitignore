@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.zip
+src_backup_before_phase3/
+yogi-babu-phase3/
