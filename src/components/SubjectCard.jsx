@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import ChooseMode from './ChooseMode'
 import { Bookmark } from 'lucide-react'
 
 // Subject Library card with a bookmark toggle.
@@ -24,9 +24,7 @@ export default function SubjectCard({ subject, saved, onToggleSave }) {
         <h3 className="text-lg font-extrabold text-slate-900">{subject.name}</h3>
         <p className="text-sm font-semibold text-slate-500">{subject.modules} Modules</p>
       </div>
-      <Link to={`/subject/${subject.id}`} className="btn-primary mt-auto">
-        Explore Subject
-      </Link>
+      <ChooseMode subject={subject} className="btn-primary mt-auto" />
     </article>
   )
 }

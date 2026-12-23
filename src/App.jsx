@@ -1,3 +1,5 @@
+import StudyShell from './components/StudyShell'
+import Study from './pages/Study'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Landing from './pages/Landing'
 import SignIn from './pages/SignIn'
@@ -22,11 +24,19 @@ export default function App() {
 
       {/* Logged-in: ProtectedRoute checks auth, AppLayout adds the sidebar */}
       <Route element={<ProtectedRoute />}>
+        <Route element={<StudyShell />}>
+          <Route path="/subject/:subjectId" element={<SubjectPage />} />
+          <Route path="/subject/:subjectId/topic/:topicId" element={<TopicPage />} />
+        </Route>
+        <Route path="/questions" element={<Navigate replace to="/library" />} />
+        <Route path="/exam" element={<Navigate replace to="/library" />} />
+        <Route path="/questions/:subjectId" element={<Study />} />
+        <Route path="/exam/:subjectId" element={<Study exam />} />
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/library" element={<SubjectLibrary />} />
-          <Route path="/subject/:subjectId" element={<SubjectPage />} />
-          <Route path="/subject/:subjectId/topic/:topicId" element={<TopicPage />} />
+          
+          
           <Route path="/saved" element={<Saved />} />
           <Route path="/settings" element={<Settings />} />
 
@@ -35,14 +45,8 @@ export default function App() {
             path="/yogi-ai"
             element={<ComingSoon title="Yogi AI" message="Your AI study helper is on the way." />}
           />
-          <Route
-            path="/questions"
-            element={<ComingSoon title="Question Bank" message="The question bank arrives in Phase 4." />}
-          />
-          <Route
-            path="/exam"
-            element={<ComingSoon title="Exam Ready" message="Exam Ready arrives in Phase 4." />}
-          />
+          
+          
         </Route>
       </Route>
 

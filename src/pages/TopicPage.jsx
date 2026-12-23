@@ -20,6 +20,7 @@ export default function TopicPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    document.getElementById('topic-reading')?.scrollTo(0, 0)
   }, [topicId])
 
   if (curriculum.error) return <ErrorState message={curriculum.error} onRetry={curriculum.reload} />
@@ -62,10 +63,10 @@ export default function TopicPage() {
         ]}
       />
 
-      <div className="grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+      <div className="topic-grid grid items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <TopicNav subject={subject} modules={modules} currentTopicId={topic.id} />
 
-        <article className="min-w-0 space-y-6">
+        <article id="topic-reading" tabIndex={0} aria-label="Topic explanation" className="min-w-0 space-y-6">
           <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="text-sm font-extrabold uppercase tracking-wide text-emerald-700">

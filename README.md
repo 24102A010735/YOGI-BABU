@@ -1,17 +1,26 @@
-# React + Vite
+# Yogi Babu Phase 4.1
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Extract the entire folder to a new location. The previous project remains separate.
+Run Start-Yogi.cmd on Windows with Node.js 24 and npm installed. The first launch
+uses npm ci and needs internet. Open the Local address printed by Vite.
+For manual setup, open PowerShell in this folder and run:
 
-Currently, two official plugins are available:
+    npm.cmd ci
+    node check-phase4.mjs
+    npm.cmd run build
+    npm.cmd run dev
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+For an immediate local preview with Node installed and no package download,
+run Preview-Yogi.cmd. This serves the included dist on the loopback address.
+After editing code, use the development server or rebuild dist.
 
-## React Compiler
+Sign in with the simulated Google button. Never enter real credentials.
+The authentication, browser storage and academic data are for local demos only.
+The floating Yogi AI opens a placeholder. Compiler Design has sample practices.
+No private document protection, real backend or AI service is included.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
-"# YOGI-BABU" 
+## Review
+Open the library, select Compiler Design and choose a study mode.
+The logo leads to the dashboard when signed in. On the topic reader,
+scroll over either desktop column separately. At widths below 1024px
+use Browse topics. The floating assistant stays in the lower right.

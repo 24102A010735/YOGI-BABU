@@ -1,3 +1,4 @@
+import { Brand } from './StudyShell'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
@@ -9,10 +10,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-primary-100 bg-white/90 backdrop-blur">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6" aria-label="Main">
-        <Link to="/" className="flex items-center gap-2 rounded-xl text-xl font-extrabold text-primary-700">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white">Y</span>
-          Yogi Babu
-        </Link>
+        <Brand />
 
         {/* Desktop links */}
         <div className="hidden items-center gap-3 md:flex">

@@ -1,3 +1,4 @@
+import { Brand } from './StudyShell'
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Menu } from 'lucide-react'
@@ -35,7 +36,7 @@ export default function AppLayout() {
           >
             <Menu />
           </button>
-          <span className="text-lg font-extrabold text-primary-700">Yogi Babu</span>
+          <Brand />
         </header>
 
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">

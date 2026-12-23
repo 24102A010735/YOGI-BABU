@@ -1,3 +1,4 @@
+import { Brand } from './StudyShell'
 import { NavLink, useLocation } from 'react-router-dom'
 import { Home, Library, Sparkles, Bookmark, Settings, LogOut, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
@@ -26,10 +27,7 @@ export default function Sidebar({ open, onClose }) {
           ${open ? 'translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0'}`}
       >
         <div className="mb-6 flex items-center justify-between">
-          <span className="flex items-center gap-2 text-xl font-extrabold text-primary-700">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white">Y</span>
-            Yogi Babu
-          </span>
+          <Brand />
           <button type="button" onClick={onClose} className="rounded-xl p-2 text-slate-500 lg:hidden" aria-label="Close menu">
             <X className="h-5 w-5" />
           </button>

@@ -1,0 +1,8 @@
+const {compiler,makeBank,ordered}=await import('./src/data/bank.mjs')
+const bank=makeBank(compiler)
+const seq=ordered(bank,true)
+if(bank.length!==15 || seq.length!==10 || new Set(bank.map(q=>q.id)).size!==15) throw Error("Question count")
+if(seq.some((q,i)=>q.marks!==(i<5?8:2)||q.module!==i%5+1)) throw Error('Exam order')
+if(ordered(bank,false,'priority')[0].priority!==1) throw Error('Priority')
+if(ordered(bank,false,'topic').length!==15) throw Error('Topic order')
+console.log('Practice bank tests passed')
