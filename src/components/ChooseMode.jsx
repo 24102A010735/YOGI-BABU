@@ -1,5 +1,5 @@
 import { useRef, useId } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { BookOpen, ClipboardList, Target, X, ChevronRight } from 'lucide-react'
 
 const modes = [
@@ -11,6 +11,14 @@ const modes = [
 export default function ChooseMode({ subject, className }) {
   const dialog = useRef(null)
   const title = useId()
+  const { pathname, search } = useLocation()
+  const mode = new URLSearchParams(search).get('mode')
+  const selected = pathname === '/library' && modes.find(entry => entry[4] === mode)
+  if (selected) {
+    return <Link className={className} to={'/' + selected[0] + '/' + subject.id}>
+      Explore Subject
+    </Link>
+  }
   return <>
     <button aria-haspopup="dialog" className={className} onClick={() => dialog.current.showModal()}>Explore Subject</button>
     <dialog className="yb-dialog" ref={dialog} aria-labelledby={title}

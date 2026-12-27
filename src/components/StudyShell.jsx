@@ -29,10 +29,12 @@ export function Assistant() {
 
 export default function StudyShell() {
   const { subjectId, topicId } = useParams()
-  useEffect(() => window.scrollTo(0, 0), [subjectId, topicId])
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [subjectId, topicId])
   return <div className={'yb-topic' + (topicId ? ' reading' : '')}>
     <StudyHeader>
-      <Link to={topicId ? '/subject/' + subjectId : '/library'}>
+      <Link to={topicId ? '/subject/' + subjectId : '/library?mode=topic'}>
         <ArrowLeft size={19} /> {topicId ? 'Back to Topics' : 'Back to Subjects'}
       </Link>
     </StudyHeader>

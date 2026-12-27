@@ -48,12 +48,12 @@ export default function Study({exam=false}){
   return <div className={'yb-study '+mode}>
     <StudyHeader>
     {question?<button onClick={back}><ArrowLeft/> Back to Questions</button>:
-    <Link to="/library"><ArrowLeft/> Back to Subjects</Link>}</StudyHeader>
+    <Link to={'/library?mode='+mode}><ArrowLeft/> Back to Subjects</Link>}</StudyHeader>
     <main>
     <div className="yb-title"><i><Icon/></i><div><strong>{title}</strong>
     <h1 ref={heading} tabIndex={-1}>{subject?.name || subject?.title || subject?.label || 'Subject unavailable'}</h1></div></div>
     {!rows.length?<section><h2>No questions available yet</h2><p>Choose Compiler Design to try the practice set.</p>
-    <Link to="/library">Choose another subject</Link></section>:
+    <Link to={'/library?mode='+mode}>Choose another subject</Link></section>:
     question?<section key={question.id}>
       <div className="yb-row"><strong>Module {roman[question.module-1]} &middot; {question.marks} marks &middot; Practice</strong>{nav}</div>
       <article>
