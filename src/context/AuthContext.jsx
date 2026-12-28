@@ -1,71 +1,69 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { createClient } from '@supabase/supabase-js'
 
-/**
- * MOCK AUTH: stores users in localStorage so the UI works with no backend.
- * Passwords are stored in plain text here ONLY because this is a placeholder.
- * Phase 5 replaces these functions with Supabase Auth calls (same signatures).
- */
 const AuthContext = createContext(null)
-const USERS_KEY = 'yogi_users'
-const SESSION_KEY = 'yogi_session'
+const url = import.meta.env.VITE_SUPABASE_URL?.trim()
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
+const client = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) && key?.startsWith('sb_publishable_')
+  ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null
+const incoming = new URLSearchParams(window.location.search)
+const returning = incoming.has('code') || incoming.has('error')
 
-const read = (key, fallback) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback
-  } catch {
-    return fallback
-  }
+function cleanCallback() {
+  if (!returning) return
+  const current = new URL(window.location.href)
+  for (const k of ['code','error','error_code','error_description']) current.searchParams.delete(k)
+  window.history.replaceState(window.history.state,'',current.pathname+current.search)
 }
-const delay = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => read(SESSION_KEY, null))
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(Boolean(client))
+  const [error, setError] = useState(client ? '' : 'Set the Supabase project URL and publishable key in .env.local and restart Vite.')
 
-  const startSession = (u) => {
-    setUser(u)
-    localStorage.setItem(SESSION_KEY, JSON.stringify(u))
+  useEffect(() => {
+    if (!client) return
+    let active = true
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
+      if (!active) return
+      const u = session?.user
+      const eligible = u?.app_metadata?.provider === 'google' && /@gmail\.com$/i.test(u?.email || '')
+      if (eligible) {
+        setUser({ id: u.id, name: u.user_metadata?.full_name || u.email.split('@')[0], email: u.email, avatar: u.user_metadata?.avatar_url })
+        setError('')
+      } else {
+        setUser(null)
+        if (u) {
+          setError('Choose a Google account ending in @gmail.com.')
+          setTimeout(() => { if (active) void client.auth.signOut({scope:'local'}) },0)
+        } else if (returning && event==='INITIAL_SESSION') {
+          setError('Google sign-in did not finish. Try again in the same browser.')
+        }
+      }
+      cleanCallback()
+      setLoading(false)
+    })
+    return () => { active = false; subscription.unsubscribe() }
+  }, [])
+
+  async function signInWithGoogle() {
+    if (!client) return
+    setError('')
+    try {
+      const result = await client.auth.signInWithOAuth({
+        provider: 'google', options: { redirectTo: window.location.origin + '/signin', queryParams: { prompt: 'select_account' } }
+      })
+      if (result.error) setError(result.error.message)
+    } catch { setError('Could not connect to Supabase. Please retry.') }
   }
-
-  const signUp = async ({ name, email, password }) => {
-    await delay(700) // simulate network
-    const users = read(USERS_KEY, [])
-    const normalized = email.trim().toLowerCase()
-    if (users.some((u) => u.email === normalized)) {
-      throw new Error('An account with this email already exists.')
-    }
-    users.push({ name: name.trim(), email: normalized, password })
-    localStorage.setItem(USERS_KEY, JSON.stringify(users))
-    startSession({ name: name.trim(), email: normalized })
+  async function signOut() {
+    if (!client) return
+    try {
+      const result = await client.auth.signOut({scope:'local'})
+      if (result.error) throw result.error
+    } catch { window.alert('Sign out failed. Check your connection and retry.') }
   }
-
-  const signIn = async ({ email, password }) => {
-    await delay(700)
-    const found = read(USERS_KEY, []).find(
-      (u) => u.email === email.trim().toLowerCase() && u.password === password
-    )
-    if (!found) throw new Error('Incorrect email or password.')
-    startSession({ name: found.name, email: found.email })
-  }
-
-  const signInWithGoogle = async () => {
-    await delay(700)
-    startSession({ name: 'Google Student', email: 'student@gmail.com' })
-  }
-
-  const signOut = () => {
-    setUser(null)
-    localStorage.removeItem(SESSION_KEY)
-  }
-
-  return (
-    <AuthContext.Provider value={{ user, signUp, signIn, signInWithGoogle, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  )
+  if (loading) return <p role="status" className="p-10 text-center">Checking sign-in…</p>
+  return <AuthContext.Provider value={{user,signInWithGoogle,signOut,error,configured:Boolean(client)}}>{children}</AuthContext.Provider>
 }
-
-export const useAuth = () => {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used inside <AuthProvider>')
-  return ctx
-}
+export const useAuth = () => useContext(AuthContext)
