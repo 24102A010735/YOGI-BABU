@@ -30,3 +30,14 @@ dist/
 *.zip
 src_backup_before_phase3/
 yogi-babu-phase3/
+
+# Python backend
+backend/.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.env
+.env.*
+*.pem
+*.key

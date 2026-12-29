@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import { useAuth } from './AuthContext'
-import { getTopicCount } from '../lib/curriculum'
+
 
 /**
  * Which topics the student has marked as completed, kept per user in localStorage (mock).
@@ -37,14 +37,8 @@ function ProgressStore({ email, children }) {
 
   const getCompletedCount = (subjectId) => done.filter((k) => k.startsWith(`${subjectId}/`)).length
 
-  // 0-100, based on completed topics / total topics
-  const getSubjectProgress = (subjectId) => {
-    const total = getTopicCount(subjectId)
-    return total ? Math.round((getCompletedCount(subjectId) / total) * 100) : 0
-  }
-
   return (
-    <ProgressContext.Provider value={{ isCompleted, toggleCompleted, getCompletedCount, getSubjectProgress }}>
+    <ProgressContext.Provider value={{ isCompleted, toggleCompleted, getCompletedCount }}>
       {children}
     </ProgressContext.Provider>
   )

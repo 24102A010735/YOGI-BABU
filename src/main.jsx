@@ -10,6 +10,7 @@ import './index.css'
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
+      {import.meta.env.DEV && import.meta.env.MODE==="demo" && <div className="text-center text-sm bg-amber-100 py-1">Local demo · Bookmarks and resume stay on this browser</div>}
       <AuthProvider>
         {/* These providers need the logged-in user, so they sit inside AuthProvider */}
         <SavedProvider>

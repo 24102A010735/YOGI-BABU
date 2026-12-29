@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useSaved } from '../context/SavedContext'
 import { useAsync } from '../lib/useAsync'
-import { fetchSubjects } from '../lib/api'
+import { api, positionLink } from '../lib/api'
 import { getGreeting } from '../lib/greeting'
 import { features } from '../data/features'
 import FeatureCard from '../components/FeatureCard'
@@ -15,11 +15,12 @@ import ErrorState from '../components/ErrorState'
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const { savedSubjectIds } = useSaved()
-  const { data: subjects, loading, error, reload } = useAsync(fetchSubjects)
+  const {saved:savedSubjects,state:{loading,error,reload}}=useSaved()
+  const me=useAsync(()=>api('/me'))
+  const resume=useAsync(()=>api('/resume'))
   const firstName = user.name.split(' ')[0]
 
-  const savedSubjects = (subjects ?? []).filter((s) => savedSubjectIds.includes(s.id))
+
 
   return (
     <div className="space-y-10">
@@ -29,6 +30,8 @@ export default function Dashboard() {
           <h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">
             {getGreeting()}, {firstName}!
           </h1>
+          {['owner','admin'].includes(me.data?.role)&&<strong className="text-primary-700">{me.data.role==='owner'?'Owner':'Administrator'}</strong>}
+          {resume.data&&<div><Link className="btn-primary mt-3" to={positionLink(resume.data)}>Resume studying <ArrowRight size={17}/></Link></div>}
           <p className="mt-2 max-w-xl text-slate-600">
             Let's make your study journey smarter with Yogi Babu.
           </p>
@@ -36,7 +39,7 @@ export default function Dashboard() {
         <YogiMascot className="hidden h-32 w-32 shrink-0 sm:block" />
       </section>
 
-      {/* Quick access */}
+      {[me,resume].map((r,i)=>r.error?<ErrorState key={i} message={r.error} onRetry={r.reload}/>:null)}
       <section aria-labelledby="quick-access">
         <h2 id="quick-access" className="mb-4 text-xl font-extrabold text-slate-900">
           Quick Access
@@ -70,7 +73,7 @@ export default function Dashboard() {
         ) : savedSubjects.length === 0 ? (
           <EmptyState
             title="No saved subjects yet"
-            message="Bookmark subjects in the Subject Library and they will show up here with your progress."
+            message="Bookmark subjects in the Subject Library and they will show up here."
             action={<Link to="/library" className="btn-primary">Browse Subjects</Link>}
           />
         ) : (

@@ -7,7 +7,8 @@ import { flattenTopics } from '../lib/curriculum'
 import { useProgress } from '../context/ProgressContext'
 import Breadcrumbs from '../components/Breadcrumbs'
 import TopicNav from '../components/TopicNav'
-import TopicContent from '../components/TopicContent'
+import Reading,{ResumeMarker} from '../components/Reading'
+import {splitTopic} from '../lib/api'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 
@@ -91,7 +92,8 @@ export default function TopicPage() {
           ) : content.loading ? (
             <ContentSkeleton />
           ) : content.data ? (
-            <TopicContent content={content.data} />
+            <div className="card p-6"><Reading key={topicId} blocks={content.data.blocks}/>
+              <ResumeMarker key={"resume-"+topicId} position={{subject:subjectId,mode:'topic',...splitTopic(topicId)}}/></div>
           ) : (
             <EmptyState
               title="Notes are coming soon"

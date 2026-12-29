@@ -3,11 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { Bookmark, CheckCircle2, ChevronDown, Circle, Play } from 'lucide-react'
 import { useAsync } from '../lib/useAsync'
 import { fetchCurriculum } from '../lib/api'
-import { flattenTopics, getContinueTopic } from '../lib/curriculum'
+import { flattenTopics } from '../lib/curriculum'
 import { useProgress } from '../context/ProgressContext'
 import { useSaved } from '../context/SavedContext'
 import Breadcrumbs from '../components/Breadcrumbs'
-import ProgressBar from '../components/ProgressBar'
 import EmptyState from '../components/EmptyState'
 import ErrorState from '../components/ErrorState'
 
@@ -31,14 +30,14 @@ export default function SubjectPage() {
 }
 
 function SubjectView({ subject, modules }) {
-  const { isCompleted, getSubjectProgress, getCompletedCount } = useProgress()
+  const { isCompleted, getCompletedCount } = useProgress()
   const { isSubjectSaved, toggleSubject } = useSaved()
   const [toggled, setToggled] = useState({}) // moduleId -> true/false, set when the user clicks
 
   const Icon = subject.icon
   const topicCount = flattenTopics(modules).length
   const completed = getCompletedCount(subject.id)
-  const next = getContinueTopic(subject.id, (id) => isCompleted(subject.id, id))
+  const next = flattenTopics(modules).find(t=>!isCompleted(subject.id,t.id)) ?? flattenTopics(modules)[0]
   const saved = isSubjectSaved(subject.id)
   const startLabel = completed === 0 ? 'Start Studying' : completed >= topicCount ? 'Review Subject' : 'Continue Studying'
 
@@ -59,7 +58,6 @@ function SubjectView({ subject, modules }) {
           <p className="mt-1 font-semibold text-slate-500">
             {modules.length} Modules · {topicCount} Topics · {completed} completed
           </p>
-          <ProgressBar className="mt-3 max-w-md" value={getSubjectProgress(subject.id)} label={`${subject.name} progress`} />
         </div>
         <div className="flex flex-wrap gap-3 md:flex-col">
           {next && (

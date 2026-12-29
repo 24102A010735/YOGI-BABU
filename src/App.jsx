@@ -23,18 +23,19 @@ export default function App() {
       <Route path="/signup" element={<SignUp />} />
 
       {/* Logged-in: ProtectedRoute checks auth, AppLayout adds the sidebar */}
-      <Route element={<ProtectedRoute />}>
+      <Route element={<AppLayout />}><Route path="/library" element={<SubjectLibrary />} /></Route>
         <Route element={<StudyShell />}>
           <Route path="/subject/:subjectId" element={<SubjectPage />} />
           <Route path="/subject/:subjectId/topic/:topicId" element={<TopicPage />} />
         </Route>
+      <Route element={<ProtectedRoute />}>
         <Route path="/questions" element={<Navigate replace to="/library" />} />
         <Route path="/exam" element={<Navigate replace to="/library" />} />
         <Route path="/questions/:subjectId" element={<Study />} />
         <Route path="/exam/:subjectId" element={<Study exam />} />
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/library" element={<SubjectLibrary />} />
+
           
           
           <Route path="/saved" element={<Saved />} />

@@ -2,27 +2,37 @@ import {useEffect,useRef} from 'react'
 import {Link,useSearchParams,useParams} from 'react-router-dom'
 import {ClipboardList, Target, ArrowLeft, ArrowRight, Search, ChevronRight} from 'lucide-react'
 import {StudyHeader,Assistant} from '../components/StudyShell'
-import {subjects} from '../data/subjects'
-import {compiler,makeBank,ordered} from '../data/bank.mjs'
+import {api,fetchSubjects,roman} from '../lib/api'
+import {useAsync} from '../lib/useAsync'
+import Reading,{ResumeMarker} from '../components/Reading'
+import ErrorState from '../components/ErrorState'
 import './study.css'
 
-const roman=['I','II','III','IV','V']
-const empty=[]
-const bank=makeBank(compiler)
+function Answer({q,subject,mode}){
+  const result=useAsync(()=>api('/subjects/'+subject+'/modules/'+q.module+'/questions/'+q.number+'?mode='+mode),[subject,q.id,mode])
+  if(result.loading)return <p>Loading answer…</p>
+  if(result.error)return <ErrorState message={result.error} onRetry={result.reload}/>
+  const figures=(result.data.figures||[]).map(x=>typeof x==='string'?{type:'image',src:x}:{...x,type:'image'})
+  return <><Reading blocks={[...figures,...result.data.blocks]}/>
+    <ResumeMarker position={{subject,module:q.module,mode,question:q.number}}/></>
+}
 export default function Study({exam=false}){
   const {subjectId}=useParams()
   const [p,set]=useSearchParams()
-  const subject=subjects.find(s=>String(s.id)===subjectId)
+
   const title=exam?'Exam Ready':'Question Bank'
   const mode=exam?'exam':'questions'
   const Icon=exam?Target:ClipboardList
-  const rows=/compiler design/i.test(subject?.name || subject?.title || subject?.label || '')?bank:empty
-  const list=ordered(rows,exam,p.get('order'))
-  const module=Number(p.get('module'))||1
-  const marks=Number(p.get('marks'))===2?2:8
+  const order=!exam&&['priority','topic'].includes(p.get('order'))?p.get('order'):'original'
+  const result=useAsync(()=>Promise.all([fetchSubjects(),api('/subjects/'+subjectId+'/questions?mode='+mode+'&order='+order)]),[subjectId,mode,order])
+  const subject=result.data?.[0].find(s=>s.id===subjectId)
+  const list=(result.data?.[1]||[]).map(q=>({...q,id:q.module+'-'+q.question,number:q.question,text:q.prompt}))
+  const modules=[...new Set(list.map(q=>q.module))].sort((a,b)=>a-b)
+  const module=Number(p.get('module'))||list[0]?.module
+  const marks=Number(p.get('marks'))||list.find(q=>q.module===module)?.marks||8
   const search=p.get('search')||''
   const visible=list.filter(q=>search.trim()?
-    (q.text+' '+q.topic+' Q'+q.number).toLowerCase().includes(search.trim().toLowerCase()):
+    (q.text+' Q'+q.number).toLowerCase().includes(search.trim().toLowerCase()):
     q.module===module && q.marks===marks)
   const index=list.findIndex(q=>q.id===p.get('q'))
   const question=list[index]
@@ -33,7 +43,7 @@ export default function Study({exam=false}){
     set(next,{replace})
   }
   function open(q){
-    if(q) change({q:q.id},!!question)
+    if(q) change({q:q.id,module:q.module,marks:q.marks},!!question)
   }
   useEffect(()=>{
     window.scrollTo(0,0)
@@ -50,23 +60,17 @@ export default function Study({exam=false}){
     {question?<button onClick={back}><ArrowLeft/> Back to Questions</button>:
     <Link to={'/library?mode='+mode}><ArrowLeft/> Back to Subjects</Link>}</StudyHeader>
     <main>
+    {result.loading?<p>Loading questions…</p>:result.error?<ErrorState message={result.error} onRetry={result.reload}/>:<>
     <div className="yb-title"><i><Icon/></i><div><strong>{title}</strong>
     <h1 ref={heading} tabIndex={-1}>{subject?.name || subject?.title || subject?.label || 'Subject unavailable'}</h1></div></div>
-    {!rows.length?<section><h2>No questions available yet</h2><p>Choose Compiler Design to try the practice set.</p>
+    {!list.length?<section><h2>No questions available yet</h2>
     <Link to={'/library?mode='+mode}>Choose another subject</Link></section>:
     question?<section key={question.id}>
-      <div className="yb-row"><strong>Module {roman[question.module-1]} &middot; {question.marks} marks &middot; Practice</strong>{nav}</div>
+      <div className="yb-row"><strong>Module {roman(question.module)} &middot; {question.marks} marks &middot; Practice</strong>{nav}</div>
       <article>
-        <small>{question.topic}</small>
+
         <h2>Q{question.number}. {question.text}</h2>
-        {question.answer.map((a,i)=> {
-          if(typeof a==='string') return <p key={i}>{a}</p>
-          if(a.table) return <div key={i} className="yb-table"><table><tbody>{a.table.map((r,j)=><tr key={j}>{r.map((v,k)=>j?<td key={k}>{v}</td>:<th key={k}>{v}</th>)}</tr>)}</tbody></table></div>
-          if(a.image) return <img key={i} src={a.image} alt={a.alt}/>
-          if(a.code) return <pre key={i}>{a.code}</pre>
-          return <p key={i}><b>{a.formula}</b></p>
-        })}
-        {question.example && <pre>{question.example}</pre>}
+        <Answer q={question} subject={subjectId} mode={mode}/>
       </article>
       <div className="yb-row"><button onClick={back}>Back to Questions</button>{nav}</div>
     </section>:<section>
@@ -77,14 +81,15 @@ export default function Study({exam=false}){
       {!exam&&<select aria-label="Question order" value={p.get('order')||'original'} onChange={e=>change({order:e.target.value})}>
       <option value="original">Original order</option><option value="priority">Priority order</option><option value="topic">Topic order</option></select>}</div>
       {!search.trim()&&<>
-        <div className="yb-tabs">{roman.map((r,i)=><button key={r} aria-pressed={module===i+1} onClick={()=>change({module:i+1})}>Module {r} <span>{list.filter(q=>q.module===i+1).length}</span></button>)}</div>
+        <div className="yb-tabs">{modules.map((r)=><button key={r} aria-pressed={module===r} onClick={()=>change({module:r,marks:null})}>Module {roman(r)} <span>{list.filter(q=>q.module===r).length}</span></button>)}</div>
         <div className="yb-tabs">{[8,2].map(m=><button key={m} aria-pressed={marks===m} onClick={()=>change({marks:m})}>{m} Marks</button>)}</div>
       </>}
       {visible.map(q=><button className="yb-item" key={q.id} onClick={()=>open(q)}>
-        <b>Q{q.number}</b><span><small>Module {roman[q.module-1]} &middot; {q.topic} &middot; {q.marks} marks</small>{q.text}</span><ChevronRight/></button>)}
+        <b>Q{q.number}</b><span><small>Module {roman(q.module)} &middot; {q.marks} marks</small>{q.text}</span><ChevronRight/></button>)}
       {!visible.length&&<p>No matching questions. Try another search or module.</p>}
     </section>}
-    {rows.length>0&&<footer>Independent practice set &middot; Sample questions and priorities for demonstration</footer>}
+    {subject?.title?.endsWith('(Demo)')&&<footer>Independent practice set &middot; Sample questions and priorities for demonstration</footer>}
+    </>}
     </main>
     <Assistant />
   </div>

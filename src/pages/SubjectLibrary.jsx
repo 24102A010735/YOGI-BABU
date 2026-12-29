@@ -44,7 +44,7 @@ export default function SubjectLibrary() {
         <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, i) => <SkeletonCard key={i} />)}
         </div>
-      ) : filtered.length === 0 ? (
+      ) : !subjects.length ? <EmptyState title="No subjects published yet" message="Approved study material will appear here." /> : filtered.length === 0 ? (
         <EmptyState
           title="No subjects found"
           message={`Nothing matches "${query}". Try a different word.`}

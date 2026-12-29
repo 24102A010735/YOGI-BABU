@@ -37,7 +37,7 @@ export default function Sidebar({ open, onClose }) {
           {links.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
-              to={to}
+              to={!user && to==='/dashboard' ? '/' : to}
               aria-current={to === '/library' && pathname.startsWith('/subject/') ? 'page' : undefined}
               className={({ isActive }) => {
                 // Subject pages belong to the Subject Library
@@ -53,13 +53,13 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        <div className="mt-4 rounded-2xl bg-primary-50 p-3">
+        {user ? <div className="mt-4 rounded-2xl bg-primary-50 p-3">
           <p className="truncate text-sm font-extrabold text-slate-900">{user.name}</p>
           <p className="truncate text-xs text-slate-500">{user.email}</p>
           <button type="button" onClick={signOut} className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-primary-700 hover:underline">
             <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
           </button>
-        </div>
+        </div> : <NavLink className="btn-primary" to="/signin">Sign in</NavLink>}
       </aside>
     </>
   )

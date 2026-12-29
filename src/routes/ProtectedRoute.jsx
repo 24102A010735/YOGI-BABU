@@ -5,6 +5,6 @@ import { useAuth } from '../context/AuthContext'
 export default function ProtectedRoute() {
   const { user } = useAuth()
   const location = useLocation()
-  if (!user) return <Navigate to="/signin" replace state={{ from: location.pathname }} />
+  if (!user) return <Navigate to="/signin" replace state={{ from: location.pathname+location.search }} />
   return <Outlet />
 }

@@ -22,7 +22,6 @@ export default function SubjectCard({ subject, saved, onToggleSave }) {
       </div>
       <div>
         <h3 className="text-lg font-extrabold text-slate-900">{subject.name}</h3>
-        <p className="text-sm font-semibold text-slate-500">{subject.modules} Modules</p>
       </div>
       <ChooseMode subject={subject} className="btn-primary mt-auto" />
     </article>

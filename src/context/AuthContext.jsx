@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 const AuthContext = createContext(null)
 const url = import.meta.env.VITE_SUPABASE_URL?.trim()
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
-const client = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) && key?.startsWith('sb_publishable_')
+export const client = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) && key?.startsWith('sb_publishable_')
   ? createClient(url, key, { auth: { flowType: 'pkce' } }) : null
 const incoming = new URLSearchParams(window.location.search)
 const returning = incoming.has('code') || incoming.has('error')

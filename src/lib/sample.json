@@ -1,0 +1,454 @@
+{
+  "/subjects": [
+    {
+      "id": "c7481ee0-bcd1-4891-86de-6103e59b6280",
+      "title": "Compiler Design (Demo)"
+    }
+  ],
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules": [
+    {
+      "title": "From text to tokens",
+      "module": 1,
+      "topics": [
+        {
+          "id": "T1",
+          "title": "Recognizing tokens",
+          "parent": null,
+          "position": 1
+        },
+        {
+          "id": "T2",
+          "title": "Tokens and lexemes",
+          "parent": null,
+          "position": 2
+        }
+      ]
+    },
+    {
+      "title": "Parsing expressions",
+      "module": 2,
+      "topics": [
+        {
+          "id": "T1",
+          "title": "Operator precedence",
+          "parent": null,
+          "position": 1
+        },
+        {
+          "id": "T2",
+          "title": "Grouping and associativity",
+          "parent": null,
+          "position": 2
+        }
+      ]
+    }
+  ],
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/1/topics/T1": {
+    "title": "Recognizing tokens",
+    "blocks": [
+      {
+        "text": "A scanner groups characters into tokens. In total = 12; the name total is an identifier, = is an assignment operator, 12 is a number and ; ends the statement.",
+        "type": "paragraph"
+      },
+      {
+        "code": "total = 12;",
+        "type": "code"
+      }
+    ]
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/1/topics/T2": {
+    "title": "Tokens and lexemes",
+    "blocks": [
+      {
+        "text": "The actual spelling is called a lexeme. Both total and count belong to the same token category, identifier. A scanner can attach the spelling or a symbol table reference to a token.",
+        "type": "paragraph"
+      },
+      {
+        "code": "count = total;",
+        "type": "code"
+      }
+    ]
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/2/topics/T1": {
+    "title": "Operator precedence",
+    "blocks": [
+      {
+        "text": "Precedence determines which operator binds more tightly. With conventional arithmetic precedence, multiplication binds more tightly than addition.",
+        "type": "paragraph"
+      },
+      {
+        "code": "2 + 3 * 4 = 2 + 12 = 14",
+        "type": "code"
+      }
+    ]
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/2/topics/T2": {
+    "title": "Grouping and associativity",
+    "blocks": [
+      {
+        "text": "Subtraction usually groups to the left. Parentheses can change the grouping and the result.",
+        "type": "paragraph"
+      },
+      {
+        "code": "(8 - 3) - 2 = 3\n8 - (3 - 2) = 7",
+        "type": "code"
+      }
+    ]
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/questions?mode=questions&order=original": [
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Explain how a scanner processes total = 12;",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Compare a token with a lexeme using two variable names.",
+      "question": 2,
+      "exam_ready": false
+    },
+    {
+      "marks": 2,
+      "module": 1,
+      "prompt": "What is a lexeme?",
+      "question": 3,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Show how precedence changes an expression tree.",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Explain left associativity with subtraction.",
+      "question": 2,
+      "exam_ready": false
+    },
+    {
+      "marks": 2,
+      "module": 2,
+      "prompt": "Define operator precedence.",
+      "question": 3,
+      "exam_ready": true
+    }
+  ],
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/1/questions/1?mode=questions": {
+    "marks": 8,
+    "blocks": [
+      {
+        "text": "Scan from left to right and group letters into the identifier total. Skip the space, recognize =, then collect both digits of 12 into one integer literal. Finally emit the semicolon.",
+        "type": "paragraph"
+      },
+      {
+        "code": "ID(total)  ASSIGN  INT(12)  SEMI",
+        "type": "code"
+      }
+    ],
+    "prompt": "Explain how a scanner processes total = 12;",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/1/questions/2?mode=questions": {
+    "marks": 8,
+    "blocks": [
+      {
+        "text": "A token describes a category. A lexeme is the sequence of characters that matched it. A scanner preserves the difference between variable names through an attribute even when the parser receives the same token type.",
+        "type": "paragraph"
+      },
+      {
+        "code": "ID(total)  ID(count)",
+        "type": "code"
+      }
+    ],
+    "prompt": "Compare a token with a lexeme using two variable names.",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/1/questions/3?mode=questions": {
+    "marks": 2,
+    "blocks": [
+      {
+        "text": "A lexeme is the actual text matched by a token rule. In count = 3, count is the lexeme for an identifier.",
+        "type": "paragraph"
+      }
+    ],
+    "prompt": "What is a lexeme?",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/2/questions/1?mode=questions": {
+    "marks": 8,
+    "blocks": [
+      {
+        "text": "For 2 + 3 * 4 the root is addition, with 2 on the left and a multiplication subtree on the right. For (2 + 3) * 4 the root is multiplication. Evaluating the subtrees first gives different results.",
+        "type": "paragraph"
+      },
+      {
+        "code": "2 + (3 * 4) = 14\n(2 + 3) * 4 = 20",
+        "type": "code"
+      }
+    ],
+    "prompt": "Show how precedence changes an expression tree.",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/2/questions/2?mode=questions": {
+    "marks": 8,
+    "blocks": [
+      {
+        "text": "For equal-precedence subtraction operators, the left pair forms the first subtree. Grouping on the right instead changes the result. Explicit parentheses override the default grouping.",
+        "type": "paragraph"
+      },
+      {
+        "code": "8 - 3 - 2 = (8 - 3) - 2 = 3",
+        "type": "code"
+      }
+    ],
+    "prompt": "Explain left associativity with subtraction.",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/2/questions/3?mode=questions": {
+    "marks": 2,
+    "blocks": [
+      {
+        "text": "Precedence specifies how tightly operators bind relative to each other. Multiplication typically binds more tightly than addition.",
+        "type": "paragraph"
+      }
+    ],
+    "prompt": "Define operator precedence.",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/questions?mode=questions&order=topic": [
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Explain how a scanner processes total = 12;",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Compare a token with a lexeme using two variable names.",
+      "question": 2,
+      "exam_ready": false
+    },
+    {
+      "marks": 2,
+      "module": 1,
+      "prompt": "What is a lexeme?",
+      "question": 3,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Show how precedence changes an expression tree.",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 2,
+      "module": 2,
+      "prompt": "Define operator precedence.",
+      "question": 3,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Explain left associativity with subtraction.",
+      "question": 2,
+      "exam_ready": false
+    }
+  ],
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/questions?mode=questions&order=priority": [
+    {
+      "marks": 2,
+      "module": 1,
+      "prompt": "What is a lexeme?",
+      "question": 3,
+      "exam_ready": true
+    },
+    {
+      "marks": 2,
+      "module": 2,
+      "prompt": "Define operator precedence.",
+      "question": 3,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Explain how a scanner processes total = 12;",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Show how precedence changes an expression tree.",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Compare a token with a lexeme using two variable names.",
+      "question": 2,
+      "exam_ready": false
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Explain left associativity with subtraction.",
+      "question": 2,
+      "exam_ready": false
+    }
+  ],
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/questions?mode=exam&order=original": [
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Explain how a scanner processes total = 12;",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Show how precedence changes an expression tree.",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 2,
+      "module": 1,
+      "prompt": "What is a lexeme?",
+      "question": 3,
+      "exam_ready": true
+    },
+    {
+      "marks": 2,
+      "module": 2,
+      "prompt": "Define operator precedence.",
+      "question": 3,
+      "exam_ready": true
+    }
+  ],
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/1/questions/1?mode=exam": {
+    "marks": 8,
+    "blocks": [
+      {
+        "text": "Scan from left to right and group letters into the identifier total. Skip the space, recognize =, then collect both digits of 12 into one integer literal. Finally emit the semicolon.",
+        "type": "paragraph"
+      },
+      {
+        "code": "ID(total)  ASSIGN  INT(12)  SEMI",
+        "type": "code"
+      }
+    ],
+    "prompt": "Explain how a scanner processes total = 12;",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/2/questions/1?mode=exam": {
+    "marks": 8,
+    "blocks": [
+      {
+        "text": "For 2 + 3 * 4 the root is addition, with 2 on the left and a multiplication subtree on the right. For (2 + 3) * 4 the root is multiplication. Evaluating the subtrees first gives different results.",
+        "type": "paragraph"
+      },
+      {
+        "code": "2 + (3 * 4) = 14\n(2 + 3) * 4 = 20",
+        "type": "code"
+      }
+    ],
+    "prompt": "Show how precedence changes an expression tree.",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/1/questions/3?mode=exam": {
+    "marks": 2,
+    "blocks": [
+      {
+        "text": "A lexeme is the actual text matched by a token rule. In count = 3, count is the lexeme for an identifier.",
+        "type": "paragraph"
+      }
+    ],
+    "prompt": "What is a lexeme?",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/modules/2/questions/3?mode=exam": {
+    "marks": 2,
+    "blocks": [
+      {
+        "text": "Precedence specifies how tightly operators bind relative to each other. Multiplication typically binds more tightly than addition.",
+        "type": "paragraph"
+      }
+    ],
+    "prompt": "Define operator precedence.",
+    "figures": []
+  },
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/questions?mode=exam&order=topic": [
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Explain how a scanner processes total = 12;",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Show how precedence changes an expression tree.",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 2,
+      "module": 1,
+      "prompt": "What is a lexeme?",
+      "question": 3,
+      "exam_ready": true
+    },
+    {
+      "marks": 2,
+      "module": 2,
+      "prompt": "Define operator precedence.",
+      "question": 3,
+      "exam_ready": true
+    }
+  ],
+  "/subjects/c7481ee0-bcd1-4891-86de-6103e59b6280/questions?mode=exam&order=priority": [
+    {
+      "marks": 8,
+      "module": 1,
+      "prompt": "Explain how a scanner processes total = 12;",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 8,
+      "module": 2,
+      "prompt": "Show how precedence changes an expression tree.",
+      "question": 1,
+      "exam_ready": true
+    },
+    {
+      "marks": 2,
+      "module": 1,
+      "prompt": "What is a lexeme?",
+      "question": 3,
+      "exam_ready": true
+    },
+    {
+      "marks": 2,
+      "module": 2,
+      "prompt": "Define operator precedence.",
+      "question": 3,
+      "exam_ready": true
+    }
+  ]
+}
