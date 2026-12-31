@@ -1,3 +1,4 @@
+import {Versions} from './Versions'
 import DraftReview, { ReviewLog } from './DraftReview'
 import SubjectInbox from './SubjectInbox'
 import { useState } from 'react'
@@ -37,7 +38,7 @@ function Overview({role}) {
       <button className="btn-outline" onClick={state.reload}><RefreshCw size={17}/> Refresh</button>
     </header>
     <SubjectInbox/>
-    <ReviewLog/>
+    <ReviewLog/>{role==="owner"&&<Versions role={role} refresh={state.reload}/>}
     <div className="grid grid-cols-2 gap-3 sm:gap-5">
       {[[false,'Published',published,BookOpen],[true,'Drafts',queue,ClipboardList]].map(([flag,label,rows,Icon]) =>
         <button key={label} aria-pressed={drafts===flag}
@@ -64,19 +65,19 @@ function Overview({role}) {
           {drafts ? <><h3 className="font-extrabold">{row.title}</h3>
             <p className="break-all text-sm text-slate-600">Version ID · {row.version_id}</p>
             <DraftReview id={row.version_id} refresh={state.reload}/></> :
-            <Subject subject={row}/>}
+            <Subject role={role} refresh={state.reload} subject={row}/>}
         </li>)}
       </ul>
     </div>
   </section>
 }
 
-function Subject({subject}) {
+function Subject({subject,role,refresh}) {
   const [open,setOpen] = useState(false)
   return <>
     <button aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left text-lg font-extrabold"
       onClick={()=>setOpen(!open)}>{subject.title}<ChevronDown className={open?'rotate-180':''}/></button>
-    {open && <Details id={subject.id}/>}
+    {open && <><Details id={subject.id}/><Versions subject={subject} role={role} refresh={refresh}/></>}
   </>
 }
 

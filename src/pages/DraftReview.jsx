@@ -1,3 +1,4 @@
+import {Editor} from './Versions'
 import { useState } from 'react'
 import { ShieldCheck, FileDown, History } from 'lucide-react'
 import Reading from '../components/Reading'
@@ -142,6 +143,7 @@ function Panel({id,refresh}){
     <div className="flex flex-wrap gap-2">{sections.map((s,i)=><button key={s} aria-pressed={s===section} onClick={()=>setSection(s)}
       className={'rounded-xl px-3 py-2 text-sm font-bold '+(s===section?'bg-primary-600 text-white':'bg-white text-primary-700')}>
       {s} {[data.topics,data.questions,data.questions?.filter(q=>q.exam_ready),data.files][i]?.length||0}</button>)}</div>
+    {data.version.base_id&&<Editor key={data.token} data={data} reload={state.reload}/>}
     <Material key={section} section={section} data={data}/>
     <h4 className="font-extrabold">Review history</h4>
     <Events rows={data.history}/>
