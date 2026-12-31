@@ -1,3 +1,4 @@
+import DraftReview, { ReviewLog } from './DraftReview'
 import SubjectInbox from './SubjectInbox'
 import { useState } from 'react'
 import { Link, Navigate, useOutletContext } from 'react-router-dom'
@@ -36,6 +37,7 @@ function Overview({role}) {
       <button className="btn-outline" onClick={state.reload}><RefreshCw size={17}/> Refresh</button>
     </header>
     <SubjectInbox/>
+    <ReviewLog/>
     <div className="grid grid-cols-2 gap-3 sm:gap-5">
       {[[false,'Published',published,BookOpen],[true,'Drafts',queue,ClipboardList]].map(([flag,label,rows,Icon]) =>
         <button key={label} aria-pressed={drafts===flag}
@@ -60,7 +62,8 @@ function Overview({role}) {
       <ul className="divide-y divide-slate-100">
         {items.map(row=><li className="py-4" key={row.version_id||row.id}>
           {drafts ? <><h3 className="font-extrabold">{row.title}</h3>
-            <p className="break-all text-sm text-slate-600">Version ID · {row.version_id}</p></> :
+            <p className="break-all text-sm text-slate-600">Version ID · {row.version_id}</p>
+            <DraftReview id={row.version_id} refresh={state.reload}/></> :
             <Subject subject={row}/>}
         </li>)}
       </ul>
