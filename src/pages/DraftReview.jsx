@@ -1,3 +1,4 @@
+import DraftBin from './DraftBin'
 import {Editor} from './Versions'
 import { useState } from 'react'
 import { ShieldCheck, FileDown, History } from 'lucide-react'
@@ -117,8 +118,10 @@ function Decision({data,refresh,reload}){
     <label className="block text-sm font-bold">Review note (required for changes)
       <textarea className="input mt-1" maxLength={1000} value={note} onChange={e=>setNote(e.target.value)}/>
     </label>
+    {!allowed&&<p className="text-sm font-bold">{data.problem?'Approval blocked until checks pass.':owner?'Waiting for admin approval of this revision.':'Already approved. Waiting for the owner.'}</p>}
     {allowed&&<label className="block"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/> I reviewed this revision, its study materials and source permissions.</label>}
     <div className="flex flex-wrap gap-3">
+      {!allowed&&<button className="btn-primary" disabled>{owner?'Approve and publish':'Approve for owner review'}</button>}
       {allowed&&<button className="btn-primary" disabled={!checked||busy} onClick={()=>decide(owner?'publish':'approve')}>
         {owner?'Approve and publish':'Approve for owner review'}</button>}
       <button className="btn-outline" disabled={!note.trim()||busy} onClick={()=>decide('reject')}>Request changes</button>
@@ -139,6 +142,13 @@ function Panel({id,refresh}){
       <button className="font-bold text-primary-700" onClick={state.reload}>Reload review</button>
     </div>
     <p className="text-sm">{data.subject.code} · Version {data.version.version_no} · Revision {data.token.slice(0,12)}</p>
+    <div className="rounded-xl bg-white p-4 text-sm">
+      <p className="font-bold">{data.role==='owner'?'Owner':'Admin'} · {data.approved?'Step 2 of 2 · Owner publication':'Step 1 of 2 · Admin approval'}</p>
+      <p>{data.problem?'Resolve the issue below before approval.':data.role==='owner'?
+        data.approved?'Review this version, then confirm and publish below.':'An admin must review this revision and select “Approve for owner review”. Then select Reload review here.':
+        data.approved?'The owner can now review and publish this version.':'Check the content and files, then confirm your review below.'}</p>
+      <a className="inline-block py-2 font-bold text-primary-700 underline" href={'#decision-'+id}>Go to review actions</a>
+    </div>
     {data.problem&&<p role="alert" className="text-red-700">{data.problem}</p>}
     <div className="flex flex-wrap gap-2">{sections.map((s,i)=><button key={s} aria-pressed={s===section} onClick={()=>setSection(s)}
       className={'rounded-xl px-3 py-2 text-sm font-bold '+(s===section?'bg-primary-600 text-white':'bg-white text-primary-700')}>
@@ -147,7 +157,10 @@ function Panel({id,refresh}){
     <Material key={section} section={section} data={data}/>
     <h4 className="font-extrabold">Review history</h4>
     <Events rows={data.history}/>
-    <Decision key={data.token} data={data} refresh={refresh} reload={state.reload}/>
+    <div className="scroll-mt-24 space-y-4" id={'decision-'+id}>
+      <Decision key={data.token} data={data} refresh={refresh} reload={state.reload}/>
+      {data.role==='owner'&&<DraftBin draft={data} refresh={refresh}/>}
+    </div>
   </div>
 }
 export default function DraftReview({id,refresh}){

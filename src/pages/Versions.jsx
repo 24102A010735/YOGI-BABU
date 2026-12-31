@@ -14,13 +14,19 @@ export function Versions({subject,role,refresh}){
  async function run(action,row){
   if(busy)return
   const message={copy:'Create a private draft from version '+row?.number+'? Students keep the current version.',
-   hide:'Remove '+subject?.title+' from the student library now? You can restore it later.',
-   restore:'Restore '+row?.title+' to the student library now?'}[action]
+   hide:'Hide '+subject?.title+' from students and guests now? This also pauses draft access. All files and versions are kept.',
+   restore:'Show the published version of '+row?.title+' to students and guests now? Drafts stay private.'}[action]
   if(message&&!window.confirm(message))return
   wait(true);warn('')
   try{
-   const result=await request(action,subject?.id||row?.id,{live,source:row?.id})
-   if(!message)set(result)
+   let current=live
+   if(action==='hide'&&!current){
+    const list=await request('list',subject.id)
+    current=list.find(r=>r.state==='published')?.id
+    if(!current)throw Error('The published release changed. Refresh the dashboard.')
+   }
+   const result=await request(action,subject?.id||row?.id,{live:current,source:row?.id})
+   if(!message)set(action==='list'?result.filter(r=>r.state!=='archived'||r.date):result)
    else {
     if(action==='copy')window.alert('Draft created. Open Drafts → Review draft → Edit draft.')
     refresh()
@@ -28,17 +34,21 @@ export function Versions({subject,role,refresh}){
   }catch(e){warn(e.message)}finally{wait(false)}
  }
  return <div className="mt-3 space-y-3 rounded-2xl bg-white p-3">
+  {subject&&role==='owner'&&<div className="flex flex-wrap items-center justify-between gap-3">
+   <span className="font-bold text-emerald-700">Visible to students</span>
+   <button className="btn-outline text-red-700" disabled={busy} onClick={()=>run('hide')}>Hide from students</button>
+  </div>}
   <button className="font-bold text-primary-700" disabled={busy} onClick={()=>rows?set(null):run(subject?'list':'hidden')}>
-   {rows?'Close · ':''}{subject?'Version history':'Removed subjects'}</button>
+   {rows?'Close · ':''}{subject?'Version history':'Hidden subjects'}</button>
   {rows?.length===0&&<p>Nothing here yet.</p>}
   {rows?.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-2 border-t py-2">
    {subject?<><span>Version {item.number} · {item.state}{item.from?' · copied from v'+item.from:''}</span>
    {item.state==='draft'?<span>Open Drafts to edit</span>:!draft&&
    <button disabled={busy} className="btn-outline" onClick={()=>run('copy',item)}>
     {item.id===live?'Create editing draft':'Restore as draft'}</button>}</>:
-   <>{item.title}<button className="btn-outline" disabled={busy} onClick={()=>run('restore',item)}>Restore subject</button></>}
+   <>{item.title}<button className="btn-outline" disabled={busy} onClick={()=>run('restore',item)}>Show to students</button></>}
   </div>)}
-  {live&&role==='owner'&&<button disabled={busy} className="font-bold text-red-700" onClick={()=>run('hide')}>Remove from library</button>}
+
   {busy&&<p role="status">Working…</p>}
   {error&&<p role="alert">{error}</p>}
  </div>
@@ -64,7 +74,10 @@ function options(d,action){
 export function Editor({data,reload}){
  const [open,toggle]=useState(false),[action,choose]=useState('question'),[index,set]=useState(0)
  const [busy,wait]=useState(false),[error,warn]=useState(''),[marks,mark]=useState(8)
- const items=open?options(data,action):[],item=items[index]
+ const [filter,search]=useState('')
+ const items=open?options(data,action):[]
+ const matches=items.filter(x=>[x.label,x.text].join(' ').toLowerCase().includes(filter.trim().toLowerCase()))
+ const item=matches[index]
  const short=(action==='add'?marks:item?.marks)===2
  async function save(e){
   e.preventDefault()
@@ -96,11 +109,13 @@ export function Editor({data,reload}){
   <button className="font-bold text-primary-700" disabled={busy} onClick={()=>toggle(!open)}>{open?'Close editor':'Edit draft'}</button>
   {open&&<fieldset disabled={busy} className="mt-3 min-w-0 space-y-3">
    <p className="text-sm">Save one change at a time. Each save resets approval. PDFs stay unchanged.</p>
-   <label className="block">Edit type<select className="input" value={action} onChange={e=>{choose(e.target.value);set(0);warn('')}}>
+   <label className="block">Edit type<select className="input" value={action} onChange={e=>{choose(e.target.value);search('');set(0);warn('')}}>
     {Object.entries(actions).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>
+   <label className="block">Filter items<input type="search" className="input" placeholder="Topic, question number or text" value={filter} onChange={e=>{search(e.target.value);set(0)}}/></label>
+   <p role="status">{matches.length} of {items.length} items</p>
    {item?<><label className="block">{action==='add'?'Link to topic':'Select item'}<select className="input" value={index} onChange={e=>set(Number(e.target.value))}>
-    {items.map((x,i)=><option key={i} value={i}>{x.label}</option>)}</select></label>
-   <form key={action+index} className="space-y-3" onSubmit={save}>
+    {matches.map((x,i)=><option key={i} value={i}>{x.label}</option>)}</select></label>
+   <form key={action+'-'+items.indexOf(item)} className="space-y-3" onSubmit={save}>
     {action==='image'?<label className="block">Replacement image (5 MB maximum)<input className="block w-full" name="upload" type="file" required accept="image/png,image/jpeg,image/webp"/></label>:
     <label className="block">{action==='question'||action==='add'?'Question':'Passage'}<textarea className="input" rows={5} name="text" required maxLength={30000} defaultValue={item.text}/></label>}
     {action==='add'&&<><label className="block">Answer<textarea className="input" name="answer" rows={5} required maxLength={30000}/></label>
@@ -108,7 +123,7 @@ export function Editor({data,reload}){
     {action==='question'&&<label className="block">Priority position (1 is first)<input type="number" required min="1" max={items.length} className="input" name="priority" defaultValue={item.priority}/></label>}
     {(action==='add'||action==='question')&&(short?<p>All 2-mark questions appear in Exam Ready.</p>:<label className="block"><input name="exam" type="checkbox" defaultChecked={item.exam}/> Include in Exam Ready</label>)}
     <button className="btn-primary" disabled={busy}>{busy?'Saving…':'Save draft change'}</button>
-   </form></>:<p>No editable items of this type.</p>}
+   </form></>:<p>No matches. Clear the filter or try another edit type.</p>}
    {error&&<p role="alert" className="text-red-700">{error}</p>}
   </fieldset>}
  </div>
