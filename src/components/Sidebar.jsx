@@ -1,6 +1,6 @@
 import { Brand } from './StudyShell'
 import { NavLink, useLocation } from 'react-router-dom'
-import { Home, Library, Sparkles, Bookmark, Settings, LogOut, X } from 'lucide-react'
+import { Home, Library, Sparkles, Bookmark, Settings, LogOut, X, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const links = [
@@ -12,8 +12,9 @@ const links = [
 ]
 
 // Fixed on desktop (lg+). On mobile it slides in over the page; "open" controls that.
-export default function Sidebar({ open, onClose }) {
+export default function Sidebar({ staff, open, onClose }) {
   const { user, signOut } = useAuth()
+  const menu = staff ? [...links, {to:'/admin', label:'Admin dashboard', icon:ShieldCheck}] : links
   const { pathname } = useLocation()
 
   return (
@@ -23,7 +24,7 @@ export default function Sidebar({ open, onClose }) {
 
       <aside
         id="sidebar"
-        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-primary-100 bg-white p-4 transition-transform
+        className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col overflow-y-auto border-r border-primary-100 bg-white p-4 transition-transform
           ${open ? 'translate-x-0' : 'invisible -translate-x-full lg:visible lg:translate-x-0'}`}
       >
         <div className="mb-6 flex items-center justify-between">
@@ -34,7 +35,7 @@ export default function Sidebar({ open, onClose }) {
         </div>
 
         <nav aria-label="Primary" className="flex flex-1 flex-col gap-1">
-          {links.map(({ to, label, icon: Icon }) => (
+          {menu.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={!user && to==='/dashboard' ? '/' : to}

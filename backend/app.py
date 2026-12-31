@@ -33,7 +33,7 @@ async def no_cache(request, call_next):
 
 def require_session(credentials: Annotated[HTTPAuthorizationCredentials|None, Depends(HTTPBearer(auto_error=False))]):
     if not credentials or not re.fullmatch(r'[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+',credentials.credentials):
-        raise HTTPException(401,'Google sign-in required')
+        raise HTTPException(401,'Sign-in required')
     return credentials.credentials
 
 Session=Annotated[str,Depends(require_session)]

@@ -14,6 +14,9 @@ import ComingSoon from './pages/ComingSoon'
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/AppLayout'
 
+import { lazy, Suspense } from 'react'
+const Admin = lazy(() => import('./pages/Admin'))
+
 export default function App() {
   return (
     <Routes>
@@ -34,6 +37,7 @@ export default function App() {
         <Route path="/questions/:subjectId" element={<Study />} />
         <Route path="/exam/:subjectId" element={<Study exam />} />
         <Route element={<AppLayout />}>
+          <Route path="/admin" element={<Suspense fallback={<p role="status">Loading…</p>}><Admin /></Suspense>} />
           <Route path="/dashboard" element={<Dashboard />} />
 
           

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useSaved } from '../context/SavedContext'
@@ -16,7 +16,7 @@ import ErrorState from '../components/ErrorState'
 export default function Dashboard() {
   const { user } = useAuth()
   const {saved:savedSubjects,state:{loading,error,reload}}=useSaved()
-  const me=useAsync(()=>api('/me'))
+  const me=useOutletContext()
   const resume=useAsync(()=>api('/resume'))
   const firstName = user.name.split(' ')[0]
 

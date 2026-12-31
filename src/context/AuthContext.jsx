@@ -17,6 +17,7 @@ function cleanCallback() {
 }
 
 export function AuthProvider({ children }) {
+  const [recovering,setRecovering] = useState(false)
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(Boolean(client))
   const [error, setError] = useState(client ? '' : 'Set the Supabase project URL and publishable key in .env.local and restart Vite.')
@@ -26,18 +27,20 @@ export function AuthProvider({ children }) {
     let active = true
     const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
       if (!active) return
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      if (!session) setRecovering(false)
       const u = session?.user
-      const eligible = u?.app_metadata?.provider === 'google' && /@gmail\.com$/i.test(u?.email || '')
+      const eligible = u?.email_confirmed_at && !u.is_anonymous && ['google','email'].includes(u.app_metadata?.provider) && /^[^@]+@[^@]+$/.test(u.email || '')
       if (eligible) {
-        setUser({ id: u.id, name: u.user_metadata?.full_name || u.email.split('@')[0], email: u.email, avatar: u.user_metadata?.avatar_url })
+        setUser({ id: u.id, name: String(u.user_metadata?.full_name || u.email.split('@')[0]).slice(0,100), email: u.email, avatar: u.user_metadata?.avatar_url })
         setError('')
       } else {
         setUser(null)
         if (u) {
-          setError('Choose a Google account ending in @gmail.com.')
+          setError('Please use a verified email account.')
           setTimeout(() => { if (active) void client.auth.signOut({scope:'local'}) },0)
         } else if (returning && event==='INITIAL_SESSION') {
-          setError('Google sign-in did not finish. Try again in the same browser.')
+          setError('This link could not be verified. Request a new link in the same browser.')
         }
       }
       cleanCallback()
@@ -64,6 +67,6 @@ export function AuthProvider({ children }) {
     } catch { window.alert('Sign out failed. Check your connection and retry.') }
   }
   if (loading) return <p role="status" className="p-10 text-center">Checking sign-in…</p>
-  return <AuthContext.Provider value={{user,signInWithGoogle,signOut,error,configured:Boolean(client)}}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{user,recovering,finishRecovery:()=>setRecovering(false),signInWithGoogle,signOut,error,configured:Boolean(client)}}>{children}</AuthContext.Provider>
 }
 export const useAuth = () => useContext(AuthContext)

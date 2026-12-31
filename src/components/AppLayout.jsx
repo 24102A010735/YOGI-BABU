@@ -2,10 +2,15 @@ import { Brand } from './StudyShell'
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Menu } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import { useAsync } from '../lib/useAsync'
+import { api } from '../lib/api'
 import Sidebar from './Sidebar'
 
 // Shell for all logged-in pages: sidebar on desktop, top bar + drawer on mobile.
 export default function AppLayout() {
+  const { user } = useAuth()
+  const me = useAsync(async () => user ? api('/me') : null, [user?.id])
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
 
@@ -21,7 +26,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-primary-50/40">
-      <Sidebar open={open} onClose={() => setOpen(false)} />
+      <Sidebar staff={['owner','admin'].includes(me.data?.role)} open={open} onClose={() => setOpen(false)} />
 
       <div className="lg:pl-64">
         {/* Mobile top bar */}
@@ -40,7 +45,7 @@ export default function AppLayout() {
         </header>
 
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-10">
-          <Outlet />
+          <Outlet context={me} />
         </main>
       </div>
     </div>
