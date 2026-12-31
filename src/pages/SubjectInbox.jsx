@@ -1,3 +1,4 @@
+import DraftImport from './DraftImport'
 import { useState } from 'react'
 import { UploadCloud, FileArchive } from 'lucide-react'
 import { client } from '../context/AuthContext'
@@ -18,6 +19,7 @@ function InboxList(){
       <ul className="divide-y">{state.data.map(row=><li key={row.name} className="py-2 text-sm">
         <strong>{row.name.slice(0,3)}</strong> · {new Date(row.created_at).toLocaleString()}
         <p className="break-all text-slate-600">{row.name}</p>
+        <DraftImport name={row.name}/>
       </li>)}</ul>}
   </div>
 }
@@ -65,7 +67,7 @@ export default function SubjectInbox(){
       {item&&<div className="space-y-3">
         <h3 className="break-words text-xl font-extrabold">{item.title} · {item.code}</h3>
         <p>{item.modules} modules · {item.topics} topics · {item.questions} questions · {item.exam} Exam Ready · {item.resources} resources</p>
-        {!item.eligible?<p className="rounded-xl bg-orange-50 p-3 text-orange-900">Preview only. The validation report has pending checks or does not allow import. Resolve them before uploading.</p>:
+        {!item.eligible?<p className="rounded-xl bg-orange-50 p-3 text-orange-900">Preview only. {item.reasons.join(" ")}</p>:
         saved?<p role="status" className="text-emerald-800">Stored privately. No student content changed.</p>:<>
           <label className="block"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/> I reviewed the content and source permissions for this private upload.</label>
           <button disabled={!confirmed||!!busy} className="btn-primary" onClick={upload}>Upload to private inbox</button>

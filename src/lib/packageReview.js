@@ -102,8 +102,46 @@ export async function inspectPackage(file){
   check(allowed.has('textbook.pdf')&&allowed.has('question-answers.pdf')&&allowed.size===files.size,'Include both PDFs and only listed website files.')
   const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
   const hash=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')
+  const raw=decoder.decode(files.get('table-rows.json'))
+  const reasons=[]
+  if(validation.status!=='draft'||validation.import_allowed!==true||validation.publication_allowed!==false)
+    reasons.push('The report must allow draft import only.')
+  if(!Array.isArray(validation.unverified)||validation.unverified.length||validation.pending?.length||validation.failures?.length)
+    reasons.push('Unresolved checks remain.')
+  for(const field of ['technical_validation_status','academic_validation_status','source_permission_status','admin_approval_status']){
+    if(validation[field]!=='PASS')reasons.push('Missing PASS for '+field.replaceAll('_',' ')+'.')
+  }
+  if(!/^[a-zA-Z0-9_-]{4,80}$/.test(validation.review_id||''))reasons.push('Missing review ID.')
+  if(validation.rows_sha256!==await digestHex(new TextEncoder().encode(raw)))reasons.push('Missing or incorrect table-rows.json checksum.')
+  const assets=new Map()
+  for(const r of rows.resources){
+    const bytes=files.get(r.local_path)
+    const path=r.object_path
+    const sig=String.fromCharCode(...bytes.slice(0,12))
+    check(typeof path==='string'&&path.startsWith(code+'/v1/')&&!assets.has(path),'Resource must have a unique version 1 path.')
+    const mime=path.endsWith('.pdf')&&sig.startsWith('%PDF-')?'application/pdf':
+      path.endsWith('.png')&&sig.startsWith('\x89PNG\r\n\x1a\n')?'image/png':
+      /\.jpe?g$/.test(path)&&sig.startsWith('\xff\xd8\xff')?'image/jpeg':
+      path.endsWith('.webp')&&sig.startsWith('RIFF')&&sig.endsWith('WEBP')?'image/webp':null
+    check(mime,'Check file signature: '+path)
+    assets.set(path,{bytes,mime,bucket:r.bucket})
+  }
+  const blocks=[...rows.content_blocks.map(x=>x.block),...rows.answers.flatMap(a=>a.blocks),...rows.questions.flatMap(q=>q.figures||[])]
+  for(const b of blocks){
+    if(['image','diagram'].includes(b?.type))check(assets.has(b.src||b.path||b.image),'Unresolved illustration.')
+    if(b?.type==='list')check(Array.isArray(b.items),'Broken list.')
+    if(b?.type==='table')check(Array.isArray(b.rows)&&b.rows.every(Array.isArray)&&(!b.headers||Array.isArray(b.headers)),'Broken table.')
+  }
+  const selected=new Set(rows.questions.filter(q=>q.exam_ready).map(id))
+  check(Array.isArray(orders.exam)&&orders.exam.length===selected.size&&new Set(orders.exam).size===selected.size&&orders.exam.every(k=>selected.has(k)),'Exam list differs from exam flags.')
+  for(const q of rows.questions){
+    const other=byId.get(id(q))
+    check(other.text===q.prompt&&other.code==='#'+id(q)+'_'+(q.exam_ready?'T':'F')+'_'+q.marks,'Check question code or text for '+id(q))
+  }
   return {code,title,key:code+'-'+hash+'.zip',modules:modules.size,topics:topics.size,questions:ids.size,
-    exam:rows.questions.filter(q=>q.exam_ready).length,resources:rows.resources.length,
-    eligible:validation.import_allowed===true && !validation.unverified?.length && !validation.failures?.length &&
-      !validation.pending?.length && !['failed','fail','blocked'].includes(String(validation.status).toLowerCase())}
+    exam:selected.size,resources:rows.resources.length,eligible:!reasons.length,reasons,assets,
+    request:{p_title:title,p_report:validation,p_orders:orders,p_rows:raw}}
+}
+export async function digestHex(bytes){
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('')
 }
