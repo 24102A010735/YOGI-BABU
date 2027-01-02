@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {useAuth,client} from '../context/AuthContext'
 import {api} from '../lib/api'
 let pending=Promise.resolve()
@@ -18,17 +18,28 @@ export function ResumeMarker({position}){
  return failed?<small role="alert">Your place could not be saved.</small>:null
 }
 function Picture({block}){
+ const holder=useRef(null)
+ const [near,show]=useState(false)
+ useEffect(()=>{
+   if(!holder.current || !('IntersectionObserver' in window)){show(true);return}
+   const observer=new IntersectionObserver(entries=>{
+     if(entries.some(x=>x.isIntersecting)){show(true);observer.disconnect()}
+   },{rootMargin:'600px 0px'})
+   observer.observe(holder.current)
+   return ()=>observer.disconnect()
+ },[])
  const [url,set]=useState('')
  const src=block.src||block.path||block.image
  useEffect(()=>{
+   if(!near)return
    let active=true,object
    if(client&&typeof src==='string'&&/^[A-Z]{3}\/v[1-9]\d*\/(topics|questions|answers)\/[\w-]+\.(png|jpe?g|webp)$/.test(src))
     client.storage.from('academic-images').download(src).then(({data})=>{
        if(active&&data){object=URL.createObjectURL(data);set(object)}
     }).catch(()=>{})
    return ()=>{active=false;if(object)URL.revokeObjectURL(object)}
- },[src])
- return url?<img src={url} alt={block.alt||'Study illustration'} className="mx-auto max-w-full"/>:<p>{block.alt||'Illustration unavailable'}</p>
+ },[src,near])
+ return url?<img decoding="async" src={url} alt={block.alt||'Study illustration'} className="mx-auto max-w-full"/>:<p ref={holder}>{block.alt||'Illustration unavailable'}</p>
 }
 export default function Reading({blocks=[]}){
  return <div className="space-y-4 leading-relaxed text-slate-700">{blocks.map((b,i)=>{

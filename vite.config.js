@@ -8,4 +8,8 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  build: { rolldownOptions: { output: { codeSplitting: { groups: [
+    {name: 'supabase', test: /node_modules\/@supabase\//},
+    {name: 'react-core', test: /node_modules\/(react-dom|react|scheduler)\//}
+  ] } } } },
 })

@@ -1,24 +1,26 @@
+import { lazy, Suspense } from 'react'
 import StudyShell from './components/StudyShell'
-import Study from './pages/Study'
+const Study = lazy(() => import('./pages/Study'))
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Landing from './pages/Landing'
-import SignIn from './pages/SignIn'
-import SignUp from './pages/SignUp'
-import Dashboard from './pages/Dashboard'
-import SubjectLibrary from './pages/SubjectLibrary'
-import SubjectPage from './pages/SubjectPage'
-import TopicPage from './pages/TopicPage'
-import Saved from './pages/Saved'
-import Settings from './pages/Settings'
-import ComingSoon from './pages/ComingSoon'
+const SignIn = lazy(() => import('./pages/SignIn'))
+const SignUp = lazy(() => import('./pages/SignUp'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const SubjectLibrary = lazy(() => import('./pages/SubjectLibrary'))
+const SubjectPage = lazy(() => import('./pages/SubjectPage'))
+const TopicPage = lazy(() => import('./pages/TopicPage'))
+const Saved = lazy(() => import('./pages/Saved'))
+const Settings = lazy(() => import('./pages/Settings'))
+const ComingSoon = lazy(() => import('./pages/ComingSoon'))
 import ProtectedRoute from './routes/ProtectedRoute'
 import AppLayout from './components/AppLayout'
 
-import { lazy, Suspense } from 'react'
+
 const Admin = lazy(() => import('./pages/Admin'))
 
 export default function App() {
   return (
+    <Suspense fallback={<p className="p-6" role="status">Loading…</p>}>
     <Routes>
       {/* Public */}
       <Route path="/" element={<Landing />} />
@@ -57,5 +59,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   )
 }

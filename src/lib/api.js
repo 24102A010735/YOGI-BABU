@@ -1,7 +1,15 @@
 import { BookOpen, Code2, Layers, Network } from 'lucide-react'
 import { client } from '../context/AuthContext'
 const base = import.meta.env.PROD ? '/api' : 'http://127.0.0.1:8000'
-export async function api(path, method='GET', body) {
+// Share simultaneous public requests only. Never reuse completed or signed-in responses.
+const inFlight=new Map()
+export function api(path,method='GET',body){
+  if(method!=='GET'||body!==undefined||!(path==='/subjects'||/^\/subjects\/[a-f0-9-]+\/modules$/i.test(path)))
+    return requestApi(path,method,body)
+  if(!inFlight.has(path)) inFlight.set(path,requestApi(path).finally(()=>inFlight.delete(path)))
+  return inFlight.get(path)
+}
+async function requestApi(path, method='GET', body) {
   const headers={}
   let user
   if(!path.startsWith('/subjects') || path.includes('/questions')){
