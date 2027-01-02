@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext'
 export function Brand() {
   const { user } = useAuth()
   return <Link className="yb-home" to={user ? '/dashboard' : '/'} aria-label="Yogi Babu home">
-    <Bot aria-hidden="true" /> Yogi Babu
+    <img src="/favicon.svg?owl=1" width="36" height="36" className="h-8 w-8 shrink-0 sm:h-9 sm:w-9" alt="" /> Yogi Babu
   </Link>
 }
 

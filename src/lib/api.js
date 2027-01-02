@@ -15,8 +15,8 @@ export async function api(path, method='GET', body) {
   if(body) headers['Content-Type']='application/json'
   let result
   try {
-    result=await fetch(base+path,{method,headers,body:JSON.stringify(body),signal:AbortSignal.timeout(25000),redirect:'error'})
-  } catch { throw Error('Cannot reach the study server. Start the backend on port 8000 and retry.') }
+    result=await fetch(base+path,{method,headers,body:JSON.stringify(body),signal:AbortSignal.timeout(method === 'GET' ? 90000 : 25000),redirect:'error'})
+  } catch { throw Error('The study server may be starting. Please try again in a moment.') }
   if(!result.ok) throw Error(({401:'Please sign in again.',403:'This account cannot access that material.',404:'This material is unavailable.'})[result.status]||'The study service is unavailable. Please retry.')
   return result.json()
 }
